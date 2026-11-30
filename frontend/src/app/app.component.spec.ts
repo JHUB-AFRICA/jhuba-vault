@@ -37,6 +37,11 @@ describe('LandingPageComponent', () => {
     fixture.detectChanges();
     http.expectOne('/api/assets').flush({ success: true, data: [] });
     fixture.detectChanges();
+    http.expectOne('/api/assets').flush({ success: true, data: [] });
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
 
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Build the future');
     expect(fixture.nativeElement.querySelector('#categories')).not.toBeNull();

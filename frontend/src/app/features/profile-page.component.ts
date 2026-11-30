@@ -10,7 +10,8 @@ import {
   Validators
 } from '@angular/forms';
 
-import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../shared/page-header.component';
+import { MediaService } from '../core/media.service';
 
 import { ProfileStore } from '../state/profile.store';
 import { AuthStore } from '../state/auth.store';
@@ -477,6 +478,7 @@ export class ProfilePageComponent {
   private readonly auth = inject(AuthStore);
 
   private readonly fb = inject(FormBuilder);
+  private readonly media = inject(MediaService);
 
   protected readonly form = this.fb.nonNullable.group({
 
@@ -1047,8 +1049,7 @@ export class ProfilePageComponent {
 
     this.previewUrl = url;
 
-    this.imageMessage =
-      `Image ready: ${this.formatBytes(file.size)}`;
+    this.imageMessage = `Uploading photo (${this.formatBytes(file.size)})…`;
 
     this.imageError = false;
 
@@ -1061,14 +1062,17 @@ export class ProfilePageComponent {
      * If your ProfileStore has an image upload
      * method, connect it here.
      */
-    console.log(
-      'Compressed profile image:',
-      {
-        name: file.name,
-        type: file.type,
-        size: file.size
-      }
-    );
+    const current = this.auth.user();
+    this.media.upload(file, 'profile').subscribe({
+      next: update => {
+        if (update.result?.url && current) {
+          this.auth.updateUser({ ...current, avatarUrl: update.result.url });
+          this.imageMessage = 'Profile photo updated.';
+          this.imageError = false;
+        }
+      },
+      error: () => this.setImageError('We couldn’t upload your photo. Please try again.')
+    });
 
     /*
      * If your existing ProfileStore supports:

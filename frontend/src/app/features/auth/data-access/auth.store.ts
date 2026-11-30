@@ -7,8 +7,6 @@ import { Role, User } from '../../../core/models';
 import { AuthCredentials, AuthService, RegistrationData } from './auth.service';
 
 interface AuthState { user: User | null; loading: boolean; error: string | null; hydrated: boolean; hydrating: boolean; }
-<<<<<<< HEAD
-=======
 
 const AUTH_USER_CACHE_KEY = 'jhub_auth_user';
 
@@ -34,7 +32,6 @@ const cacheUser = (user: User | null): void => {
   else localStorage.removeItem(AUTH_USER_CACHE_KEY);
 };
 
->>>>>>> 83af3b4 (Updated Support Hub features)
 export const AuthStore = signalStore(
   { providedIn: 'root' },
   withState<AuthState>({ user: null, loading: false, error: null, hydrated: false, hydrating: false }),
@@ -72,17 +69,10 @@ export const AuthStore = signalStore(
     };
     return {
       hydrate,
-<<<<<<< HEAD
-      signIn(credentials: AuthCredentials | Role): void { if (typeof credentials === 'string') { patchState(store, { loading: false, error: 'Use the sign-in form to authenticate with your account.' }); return; } patchState(store, { loading: true, error: null }); authService.login(credentials).subscribe({ next: response => { localStorage.setItem('jhub_access_token', response.token); patchState(store, { user: response.user, hydrated: true, hydrating: false, loading: false, error: null }); void router.navigateByUrl(response.user.role === Role.ADMIN ? '/admin/dashboard' : '/app/dashboard'); }, error: error => patchState(store, { loading: false, error: this.errorMessage(error) }) }); },
-      register(data: RegistrationData): void { patchState(store, { loading: true, error: null }); authService.register(data).subscribe({ next: response => { localStorage.setItem('jhub_access_token', response.token); patchState(store, { user: response.user, hydrated: true, hydrating: false, loading: false, error: null }); void router.navigateByUrl('/app/profile'); }, error: error => patchState(store, { loading: false, error: this.errorMessage(error) }) }); },
-      signOut(): void { patchState(store, { user: null, hydrated: true, hydrating: false, loading: false, error: null }); localStorage.removeItem('jhub_access_token'); void router.navigateByUrl('/'); },
-      expireSession(): void { localStorage.removeItem('jhub_access_token'); patchState(store, { user: null, hydrated: true, hydrating: false, loading: false, error: 'Your session has expired. Sign in again to continue.' }); void router.navigateByUrl('/auth/login'); },
-=======
       signIn(credentials: AuthCredentials | Role): void { if (typeof credentials === 'string') { patchState(store, { loading: false, error: 'Use the sign-in form to authenticate with your account.' }); return; } patchState(store, { loading: true, error: null }); authService.login(credentials).subscribe({ next: response => { localStorage.setItem('jhub_access_token', response.token); setSharedSessionCookie(response.token); cacheUser(response.user); patchState(store, { user: response.user, hydrated: true, hydrating: false, loading: false, error: null }); void router.navigateByUrl(response.user.role === Role.ADMIN ? '/admin/dashboard' : '/app/dashboard'); }, error: error => patchState(store, { loading: false, error: this.errorMessage(error) }) }); },
       register(data: RegistrationData): void { patchState(store, { loading: true, error: null }); authService.register(data).subscribe({ next: response => { localStorage.setItem('jhub_access_token', response.token); setSharedSessionCookie(response.token); cacheUser(response.user); patchState(store, { user: response.user, hydrated: true, hydrating: false, loading: false, error: null }); void router.navigateByUrl('/app/profile'); }, error: error => patchState(store, { loading: false, error: this.errorMessage(error) }) }); },
       signOut(): void { cacheUser(null); patchState(store, { user: null, hydrated: true, hydrating: false, loading: false, error: null }); localStorage.removeItem('jhub_access_token'); clearSharedSessionCookie(); void router.navigateByUrl('/'); },
       expireSession(): void { cacheUser(null); localStorage.removeItem('jhub_access_token'); clearSharedSessionCookie(); patchState(store, { user: null, hydrated: true, hydrating: false, loading: false, error: 'Your session has expired. Sign in again to continue.' }); },
->>>>>>> 83af3b4 (Updated Support Hub features)
       clearError(): void { patchState(store, { error: null }); },
       updateUser(user: User): void { cacheUser(user); patchState(store, { user }); },
       errorMessage(error: unknown): string { if (error instanceof HttpErrorResponse) return error.error?.message ?? 'Authentication request failed.'; return 'Authentication request failed.'; }

@@ -2,7 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  inject
+  inject,
+  signal
 } from '@angular/core';
 
 import {
@@ -426,6 +427,7 @@ export class AuthPageComponent {
   private readonly router = inject(Router);
 
   protected readonly Role = Role;
+  protected readonly showPassword = signal(false);
 
   protected readonly mode = computed(() => {
     const url = this.router.url;

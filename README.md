@@ -85,9 +85,10 @@ http://localhost:3000/api
 
 ---
 
-## Run Backend and Database with Docker
+## Run Backend with Docker
 
-From the repository root, start the PostgreSQL database and API together:
+The Compose backend reads the existing remote Prisma configuration from
+`backend/.env`; it does not create or replace the database:
 
 ```bash
 docker compose up --build
@@ -115,12 +116,6 @@ intend to delete the persisted PostgreSQL data.
 ---
 
 ## Database Setup
-
-Start PostgreSQL:
-
-```bash
-docker compose up -d postgres
-```
 
 Generate Prisma Client:
 

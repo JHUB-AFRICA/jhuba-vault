@@ -22,6 +22,25 @@ The API runs at `http://localhost:3000/api`. Development seed credentials are do
 
 Administrators can create a request on behalf of an innovator with `POST /api/admin/requests`. The endpoint accepts the normal request fields plus `innovatorId`, verifies that the user is an innovator and requested quantities are available, creates the request as pending, and records the action in the audit log.
 
+## Ask HUB AI
+
+Ask HUB AI is available to signed-in users through `POST /api/ai/chat`. It uses
+an OpenAI-compatible chat-completions endpoint from the backend; the frontend
+never receives the provider key. Configure `AI_API_KEY` in the backend's
+server-only `.env` (or container environment). `AI_BASE_URL`, `AI_MODEL`, and
+`AI_TIMEOUT_MS` can be set for a compatible provider; the defaults are shown
+in `.env.example`. Do not put provider keys in Angular environment files or
+commit them to source control.
+
+The chat request includes the user's recent messages and is not persisted.
+Available tools search live inventory, retrieve only the authenticated
+innovator's own requests, prepare a request draft, explain verified Vault
+workflows, and return a role-checked navigation intent. Request drafts are
+reviewed in the existing Request Cart and request wizard; submission continues
+through `POST /api/requests` and its normal validation and inventory checks.
+The current request workflow has no cancellation endpoint or `CANCELLED`
+status, so Ask HUB AI does not offer cancellation.
+
 Do not run `prisma migrate reset`, delete applied migrations, or regenerate the baseline. For a deliberate schema change, create an additive migration, review it, apply it with `prisma migrate deploy`, and verify with `prisma migrate status`.
 
 ## Validation

@@ -31,7 +31,6 @@ import {
 
 @Component({
   selector: 'jhub-asset-details-page',
-
   standalone: true,
 
   imports: [
@@ -668,33 +667,20 @@ import {
   `]
 })
 export class AssetDetailsPageComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly assetService = inject(AssetService);
+  protected readonly request = inject(RequestStore);
 
-  private readonly route =
-    inject(ActivatedRoute);
+  protected readonly asset = signal<Asset | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal<string | null>(null);
+  protected readonly quantity = signal(1);
+  protected readonly stockTone = stockTone;
 
-  private readonly assetService =
-    inject(AssetService);
-
-
-  protected readonly asset =
-    signal<Asset | null>(null);
-
-
-  protected readonly loading =
-    signal(true);
-
-
-  protected readonly error =
-    signal<string | null>(null);
-
-
-  protected readonly message =
-    signal('');
-
-
-  protected readonly messageError =
-    signal(false);
-
+  protected readonly inRequest = computed(() => {
+    const asset = this.asset();
+    return asset ? (this.request.draft().items.find(item => item.assetId === asset.id)?.quantity ?? 0) : 0;
+  });
 
   constructor() {
 
@@ -761,30 +747,44 @@ export class AssetDetailsPageComponent {
 
 
   protected categoryLabel(): string {
-
-    const category =
-      this.asset()?.category;
-
-
-    if (!category) {
-      return '';
-    }
-
-
-    return String(category)
-      .replaceAll('_', ' ');
-
+    const category = this.asset()?.category;
+    return category ? categoryLabel(category) : '';
   }
 
+  protected step(delta: number): void {
+    const asset = this.asset();
+    if (!asset) return;
+    this.quantity.set(Math.max(1, Math.min(asset.availableQty, this.quantity() + delta)));
+  }
 
   protected requestAsset(): void {
-
-    this.messageError.set(false);
-
-    this.message.set(
-      'Asset request functionality can be connected here.'
-    );
-
+    const asset = this.asset();
+    if (!asset || asset.availableQty < 1) return;
+    this.request.addAsset(asset, this.quantity());
+    this.quantity.set(1);
   }
 
+  protected loadAsset(id: string | null): void {
+    this.loading.set(true);
+    this.error.set(null);
+    if (!id) {
+      this.error.set('No asset was specified.');
+      this.loading.set(false);
+      return;
+    }
+    this.assetService.getById(id).subscribe({
+      next: asset => {
+        if (this.route.snapshot.paramMap.get('id') !== id) return;
+        this.asset.set(asset);
+        this.quantity.set(1);
+        this.loading.set(false);
+      },
+      error: (error: { status?: number }) => {
+        if (this.route.snapshot.paramMap.get('id') !== id) return;
+        this.asset.set(null);
+        this.error.set(error?.status === 404 ? 'not-found' : 'failed');
+        this.loading.set(false);
+      }
+    });
+  }
 }

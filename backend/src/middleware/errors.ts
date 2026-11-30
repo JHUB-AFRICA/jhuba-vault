@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
+import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
 export class HttpError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } }
 export function notFound(_req: Request, res: Response): void { res.status(404).json({ success: false, message: 'Route not found', error: 'NOT_FOUND' }); }

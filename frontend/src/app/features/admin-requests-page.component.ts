@@ -1,4 +1,4 @@
-import { DatePipe, UpperCasePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -508,7 +508,6 @@ export class AdminRequestsPageComponent {
   protected readonly filteredTotal = signal(0);
   protected readonly totalPages = signal(1);
   protected readonly busyId = signal<string | null>(null);
-  protected readonly openActionId = signal<string | null>(null);
   protected readonly filterMenuOpen = signal(false);
   protected readonly mobileNavOpen = signal(false);
   protected readonly message = signal('');
@@ -657,15 +656,11 @@ export class AdminRequestsPageComponent {
     this.message.set('');
     operation(request.id).pipe(finalize(() => this.busyId.set(null))).subscribe({
       next: () => {
-        this.message.set(`${success}.`);
-        this.messageType.set('success');
+        this.toast.success(`${request.projectName} — ${success.toLowerCase()}.`, success);
         this.loadPage();
         this.loadMetrics();
       },
-      error: () => {
-        this.message.set('The request could not be updated.');
-        this.messageType.set('error');
-      }
+      error: () => this.toast.error('The request could not be updated. Try again.', 'Update failed')
     });
   }
 
@@ -678,8 +673,15 @@ export class AdminRequestsPageComponent {
     return name?.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'AD';
   }
 
-  protected statusLabel(status: string): string {
-    return status.toLowerCase().split('_').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  protected async reject(request: AssetRequest): Promise<void> {
+    const { confirmed, reason } = await this.confirm.ask({
+      title: 'Reject this request?',
+      message: `The innovator will see your reason for rejecting “${request.projectName}”.`,
+      confirmLabel: 'Reject request',
+      tone: 'danger',
+      reason: { label: 'Reason for rejection', placeholder: 'e.g. The requested quantity isn’t available for these dates.' }
+    });
+    if (confirmed) await this.act(request, id => this.service.reject(id, reason), 'Request rejected');
   }
 
   protected statusIcon(status: RequestStatus): string {
