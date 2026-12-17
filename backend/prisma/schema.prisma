@@ -31,31 +31,18 @@ model User {
   innovationSupportAssignments    SupportAssignment[]        @relation("SupportAssignmentOwner")
   supportRequestComments          RequestComment[]           @relation("SupportCommentAuthor")
   supportDeliveries               SupportDelivery[]          @relation("SupportDeliveryRecorder")
-  supportFeedback                 SupportFeedback[]          @relation("SupportFeedbackAuthor")
+  innovationSupportFeedback       InnovationSupportFeedback[]
   innovationRequestHistoryChanges InnovationRequestHistory[] @relation("InnovationRequestHistoryChangedBy")
   innovationProjectMemberships    InnovationProjectMember[] @relation("InnovationProjectMemberUser")
-
-  id               String         @id @default(uuid())
-  fullName         String
-  email            String         @unique
-  passwordHash     String
-  phoneNumber      String
-  identificationId String         @unique
-  department       String?
-  bio              String?
-  githubUrl        String?
-  avatarUrl        String?
-  avatarPublicId   String?
-  role             Role           @default(INNOVATOR)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  requests         AssetRequest[]
-  auditLogs        AuditLog[]
   supportProjects   SupportProject[] @relation("SupportProjectInnovator")
   supportRequests   SupportRequest[] @relation("SupportRequester")
   supportAssignments SupportRequest[] @relation("SupportAssignee")
   supportUpdates    SupportUpdate[]  @relation("SupportUpdateAuthor")
  
+  supportProjects                SupportProject[]           @relation("SupportProjectInnovator")
+  supportRequests                SupportRequest[]           @relation("SupportRequester")
+  supportAssignments             SupportRequest[]           @relation("SupportAssignee")
+  supportUpdates                 SupportUpdate[]            @relation("SupportUpdateAuthor")
 }
 
 model Asset {
@@ -183,7 +170,7 @@ model InnovationSupportRequest {
   assignments          SupportAssignment[]
   comments             RequestComment[]
   delivery             SupportDelivery?
-  feedback             SupportFeedback?
+  feedback             InnovationSupportFeedback?
 
   @@index([projectId, status])
   @@index([createdById, status])
@@ -241,17 +228,20 @@ model SupportDelivery {
   recorder    User                     @relation("SupportDeliveryRecorder", fields: [recorderId], references: [id], onDelete: Restrict)
 }
 
-model SupportFeedback {
-  id          String   @id @default(uuid())
-  requestId   String   @unique
-  authorId    String
-  rating      Int
-  comment     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+model InnovationSupportFeedback {
+  id        String                   @id @default(uuid())
+  requestId String                   @unique
+  authorId  String
+  rating    Int
+  comment   String?
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+  request   InnovationSupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  author    User                     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+}
 
-  request     InnovationSupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  author      User                     @relation("SupportFeedbackAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+}
+
 model SupportRequest {
   id              String           @id @default(uuid())
   reference       String
@@ -277,7 +267,6 @@ model SupportRequest {
   requester       User             @relation("SupportRequester", fields: [requesterId], references: [id], onDelete: Restrict)
   assignedTo      User?            @relation("SupportAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
   updates         SupportUpdate[]
-  feedback        SupportFeedback[]
 }
 
 model SupportProject {
@@ -304,14 +293,13 @@ model SupportUpdate {
 }
 
 model SupportFeedback {
-  id        String         @id @default(uuid())
+  id        String        @id @default(uuid())
   requestId String
   rating    Int
   comment   String?
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
   request   SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-
 }
 
 enum Role {
@@ -367,6 +355,14 @@ enum InnovationRequestStatus {
   UNDER_REVIEW
   NEEDS_INFO
   APPROVED
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CLOSED
+  DEFERRED
+  DECLINED
+}
+}
 
 enum SupportCategory {
   COMPUTE_AI
@@ -397,16 +393,13 @@ enum SupportStatus {
   IN_PROGRESS
   COMPLETED
   CLOSED
- 
-  DEFERRED
-  DECLINED
+
+  @@map("SupportRequestStatus")
 }
 
 enum CommentVisibility {
   REQUESTER_VISIBLE
   INTERNAL_ONLY
-
-  @@map("SupportRequestStatus")
 }
 
 enum SupportProjectStatus {
