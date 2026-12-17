@@ -22,9 +22,18 @@ ALTER TABLE "InnovationSupportRequest"
   ADD COLUMN IF NOT EXISTS "declineReason" TEXT,
   ADD COLUMN IF NOT EXISTS "clarificationPrompt" TEXT;
 
-UPDATE "InnovationSupportRequest"
-SET "referenceCode" = 'ISH-' || EXTRACT(YEAR FROM "createdAt")::TEXT || '-' || LPAD((ROW_NUMBER() OVER (ORDER BY "createdAt", "id") % 10000)::TEXT, 4, '0')
-WHERE "referenceCode" IS NULL;
+WITH numbered AS (
+  SELECT
+    "id",
+    'ISH-' || EXTRACT(YEAR FROM "createdAt")::TEXT || '-' ||
+      LPAD((ROW_NUMBER() OVER (ORDER BY "createdAt", "id") % 10000)::TEXT, 4, '0') AS "referenceCode"
+  FROM "InnovationSupportRequest"
+  WHERE "referenceCode" IS NULL
+)
+UPDATE "InnovationSupportRequest" AS request
+SET "referenceCode" = numbered."referenceCode"
+FROM numbered
+WHERE request."id" = numbered."id";
 
 CREATE UNIQUE INDEX IF NOT EXISTS "InnovationSupportRequest_referenceCode_key" ON "InnovationSupportRequest"("referenceCode");
 ALTER TABLE "InnovationSupportRequest" ALTER COLUMN "referenceCode" SET NOT NULL;
@@ -43,7 +52,8 @@ DO $$ BEGIN
     ALTER TABLE "InnovationProjectMember" ADD CONSTRAINT "InnovationProjectMember_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "InnovationProject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'InnovationProjectMember_userId_fkey') THEN
-    ALTER TABLE "InnovationProjectMember" ADD CONSTRAINT "InnovationProjectMember_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    ALTER TABLE "InnovationProjectMember" DROP CONSTRAINT IF EXISTS "InnovationProjectMember_userId_fkey";
+ALTER TABLE "InnovationProjectMember" ADD CONSTRAINT "InnovationProjectMember_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
   END IF;
 END $$;
 
@@ -62,7 +72,8 @@ DO $$ BEGIN
     ALTER TABLE "SupportAssignment" ADD CONSTRAINT "SupportAssignment_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "InnovationSupportRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SupportAssignment_ownerId_fkey') THEN
-    ALTER TABLE "SupportAssignment" ADD CONSTRAINT "SupportAssignment_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+    ALTER TABLE "SupportAssignment" DROP CONSTRAINT IF EXISTS "SupportAssignment_ownerId_fkey";
+ALTER TABLE "SupportAssignment" ADD CONSTRAINT "SupportAssignment_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
   END IF;
 END $$;
 
@@ -76,6 +87,8 @@ CREATE TABLE IF NOT EXISTS "RequestComment" (
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "RequestComment_pkey" PRIMARY KEY ("id")
 );
+ALTER TABLE "RequestComment" DROP CONSTRAINT IF EXISTS "RequestComment_requestId_fkey";
+ALTER TABLE "RequestComment" DROP CONSTRAINT IF EXISTS "RequestComment_authorId_fkey";
 ALTER TABLE "RequestComment" ADD CONSTRAINT "RequestComment_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "InnovationSupportRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "RequestComment" ADD CONSTRAINT "RequestComment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
@@ -92,6 +105,8 @@ CREATE TABLE IF NOT EXISTS "SupportDelivery" (
   CONSTRAINT "SupportDelivery_pkey" PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "SupportDelivery_requestId_key" ON "SupportDelivery"("requestId");
+ALTER TABLE "SupportDelivery" DROP CONSTRAINT IF EXISTS "SupportDelivery_requestId_fkey";
+ALTER TABLE "SupportDelivery" DROP CONSTRAINT IF EXISTS "SupportDelivery_recorderId_fkey";
 ALTER TABLE "SupportDelivery" ADD CONSTRAINT "SupportDelivery_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "InnovationSupportRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SupportDelivery" ADD CONSTRAINT "SupportDelivery_recorderId_fkey" FOREIGN KEY ("recorderId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
@@ -108,7 +123,12 @@ CREATE TABLE IF NOT EXISTS "InnovationSupportFeedback" (
 CREATE UNIQUE INDEX IF NOT EXISTS "InnovationSupportFeedback_requestId_key" ON "InnovationSupportFeedback"("requestId");
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'InnovationSupportFeedback_requestId_fkey') THEN
-    ALTER TABLE "InnovationSupportFeedback" ADD CONSTRAINT "InnovationSupportFeedback_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "InnovationSupportRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    ALTER TABLE "SupportFeedback" ADD COLUMN IF NOT EXISTS "authorId" TEXT;
+DELETE FROM "SupportFeedback" WHERE "authorId" IS NULL;
+ALTER TABLE "SupportFeedback" ALTER COLUMN "authorId" SET NOT NULL;
+ALTER TABLE "SupportFeedback" DROP CONSTRAINT IF EXISTS "SupportFeedback_requestId_fkey";
+ALTER TABLE "SupportFeedback" DROP CONSTRAINT IF EXISTS "SupportFeedback_authorId_fkey";
+ALTER TABLE "InnovationSupportFeedback" ADD CONSTRAINT "InnovationSupportFeedback_requestId_fkey" FOREIGN KEY ("requestId") REFERENCES "InnovationSupportRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'InnovationSupportFeedback_authorId_fkey') THEN
     ALTER TABLE "InnovationSupportFeedback" ADD CONSTRAINT "InnovationSupportFeedback_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

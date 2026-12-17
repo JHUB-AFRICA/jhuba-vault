@@ -43,14 +43,35 @@ export class SupportHubPageComponent implements OnInit {
   ];
 
   protected readonly questions: SupportQuestion[] = [
-    { id: 1, topicId: 'compute-ai', question: 'What should I include in a compute or AI support request?', answer: 'Describe what you want to run, the framework or tools you plan to use, your expected CPU or GPU needs, storage estimate and how long you expect the work to take.' },
-    { id: 2, topicId: 'data-research', question: 'Can I ask for help with research data planning?', answer: 'Yes. Explain your research question, the data format and approximate volume, and any privacy, consent or access requirements that may apply.' },
-    { id: 3, topicId: 'mentorship', question: 'What kind of mentorship can I request?', answer: 'You can describe the technical or business area where you need guidance, the questions you want to discuss and whether you prefer a one-to-one session or another format.' },
-    { id: 4, topicId: 'field-validation', question: 'What details help plan a field validation activity?', answer: 'Include the location or community you want to reach, what you want to learn, the number of participants and any practical logistics you already know about.' },
-    { id: 5, topicId: 'technical-development', question: 'How can I make a technical support request easier to review?', answer: 'Share the technology stack, what you expected to happen, what happened instead, steps to reproduce the issue and a code link if it is safe to share.' },
-    { id: 6, topicId: 'product-business', question: 'What should I prepare for product or business support?', answer: 'Summarize the problem you are solving, who experiences it, what you have learned so far, your current validation stage and the outcome you want help reaching.' },
-    { id: 7, topicId: 'technical-development', question: 'Should I include passwords or private keys in a code link?', answer: 'No. Remove passwords, access tokens, private keys and personal data before sharing code or evidence.' },
-    { id: 8, topicId: 'mentorship', question: 'Can one request cover more than one kind of support?', answer: 'Choose the topic that best matches your main goal, then describe any related needs in the request details so the team can understand the full context.' }
+    { id: 1, topicId: 'compute-ai', question: 'What computing resources can I request for AI or machine-learning work?', answer: 'Describe the workload, framework, model size, expected CPU or GPU requirements, storage needs and how long the resources will be needed.' },
+    { id: 2, topicId: 'compute-ai', question: 'Which tools or platforms should I mention?', answer: 'Include tools such as Python, TensorFlow, PyTorch, Jupyter, cloud platforms or dataset services so the support team can assess compatibility.' },
+    { id: 3, topicId: 'compute-ai', question: 'How should I estimate storage and compute duration?', answer: 'Provide your dataset size, training or inference frequency, estimated run time and whether resources are needed once or over multiple sessions.' },
+    { id: 4, topicId: 'compute-ai', question: 'Can I request help choosing the right compute setup?', answer: 'Yes. Explain your goal and constraints, and the team can help recommend suitable CPU, GPU, memory or storage options.' },
+
+    { id: 5, topicId: 'data-research', question: 'What research or data details should my request include?', answer: 'State the research question, intended methods, required data format, approximate volume, sources and expected analysis outcomes.' },
+    { id: 6, topicId: 'data-research', question: 'How do I request access to a dataset?', answer: 'Identify the dataset, intended use, required fields, access owner or source, and any approval or authorization already in place.' },
+    { id: 7, topicId: 'data-research', question: 'What privacy or consent information is required?', answer: 'Explain whether the data is personal or sensitive, how consent was obtained, and any anonymization or storage restrictions that apply.' },
+    { id: 8, topicId: 'data-research', question: 'Can support help me clean or prepare data?', answer: 'Yes. Describe the source format, quality issues, desired structure and the size of the dataset so the team can scope assistance.' },
+
+    { id: 9, topicId: 'mentorship', question: 'What kind of technical or business mentorship is available?', answer: 'You can request guidance on architecture, product strategy, research methods, entrepreneurship, validation or access to subject-matter expertise.' },
+    { id: 10, topicId: 'mentorship', question: 'What should I prepare before a mentoring session?', answer: 'Share the problem, what you have already tried, your preferred outcome and any brief or documents the mentor should review beforehand.' },
+    { id: 11, topicId: 'mentorship', question: 'Can I request a one-to-one or group session?', answer: 'Yes. Specify the preferred format, number of participants, desired session length and whether the meeting will be in person or virtual.' },
+    { id: 12, topicId: 'mentorship', question: 'Can one mentorship request cover multiple topics?', answer: 'Choose the topic closest to your main need, then explain the related questions in the request details.' },
+
+    { id: 13, topicId: 'field-validation', question: 'What should I include when planning field validation?', answer: 'Describe the location or community, target participants, research goal, testing method, timeline and expected sample size.' },
+    { id: 14, topicId: 'field-validation', question: 'Can JHUB help with participant recruitment or logistics?', answer: 'Explain the number of participants, eligibility criteria, location, scheduling needs, transport or venue requirements and any partner organizations.' },
+    { id: 15, topicId: 'field-validation', question: 'How do I state the validation outcome I want to measure?', answer: 'Identify the assumptions you are testing, the evidence you need, success criteria and how observations will be recorded.' },
+    { id: 16, topicId: 'field-validation', question: 'What ethical or safety requirements should I mention?', answer: 'Include consent processes, participant safeguards, local approvals, risk controls and any sensitive information that will be collected.' },
+
+    { id: 17, topicId: 'technical-development', question: 'How can I make a technical support request easier to review?', answer: 'Share the technology stack, what you expected, what happened instead, reproduction steps and a safe code or repository link.' },
+    { id: 18, topicId: 'technical-development', question: 'What debugging information should I include?', answer: 'Include error messages, relevant logs, environment details, versions, screenshots and the smallest reproducible example.' },
+    { id: 19, topicId: 'technical-development', question: 'Should I include passwords or private keys in a code link?', answer: 'No. Remove passwords, access tokens, private keys and personal data before sharing code or evidence.' },
+    { id: 20, topicId: 'technical-development', question: 'Can you help with design, frontend or backend development?', answer: 'Yes. Describe the user journey or interface, backend component, integration, technology constraints and the specific blocker.' },
+
+    { id: 21, topicId: 'product-business', question: 'What should I prepare for product or business support?', answer: 'Summarize the problem, target users, proposed solution, validation stage, competitors and the outcome you want help reaching.' },
+    { id: 22, topicId: 'product-business', question: 'Can support help validate my value proposition?', answer: 'Yes. Explain the user problem, your proposed solution, evidence collected and the assumptions that still need testing.' },
+    { id: 23, topicId: 'product-business', question: 'Can I request help with a business model or pitch?', answer: 'Yes. Include your customer segments, value proposition, revenue approach, cost considerations, traction and stage of development.' },
+    { id: 24, topicId: 'product-business', question: 'What outcome should I target from the support?', answer: 'Specify whether you need customer insights, a validation plan, product direction, pricing guidance or a stronger pitch and next-step roadmap.' }
   ];
 
   protected readonly requests = signal<SupportRequest[]>([]);
@@ -76,8 +97,14 @@ export class SupportHubPageComponent implements OnInit {
   protected readonly deliverySummary = signal('');
   protected readonly actualOutcome = signal('');
 
-  protected draft = {
-    category: SupportCategory.TECHNICAL_DEVELOPMENT,
+  protected draft: {
+    category: SupportCategory | '';
+    projectId: string;
+    title: string;
+    description: string;
+    context: string;
+  } = {
+    category: '',
     projectId: '',
     title: '',
     description: '',
@@ -133,7 +160,7 @@ export class SupportHubPageComponent implements OnInit {
     this.supportService.listProjects().subscribe({
       next: projects => {
         this.projects.set(projects);
-        if (!projects.some(project => project.id === this.draft.projectId)) this.draft.projectId = projects[0]?.id ?? '';
+        if (!projects.some(project => project.id === this.draft.projectId)) this.draft.projectId = '';
         this.projectsLoading.set(false);
       },
       error: () => {
@@ -213,6 +240,14 @@ export class SupportHubPageComponent implements OnInit {
       this.error.set('Describe the problem in at least 10 characters.');
       return;
     }
+    if (!this.draft.category) {
+      this.error.set('Please select a request type.');
+      return;
+    }
+    if (!this.draft.projectId) {
+      this.error.set('Please select or add a project or innovation.');
+      return;
+    }
     this.busy.set(true);
     this.error.set('');
     this.notice.set('');
@@ -224,7 +259,7 @@ export class SupportHubPageComponent implements OnInit {
       details: this.draft.context.trim() ? { categoryContext: this.draft.context.trim() } : {}
     }).subscribe({
       next: request => {
-        this.draft = { category: SupportCategory.TECHNICAL_DEVELOPMENT, projectId: this.projects()[0]?.id ?? '', title: '', description: '', context: '' };
+        this.draft = { category: '', projectId: '', title: '', description: '', context: '' };
         this.requests.update(requests => [request, ...requests]);
         this.activeRequest.set(request);
         this.notice.set(`Request ${request.reference} was sent to the JHUB support team.`);
@@ -308,7 +343,16 @@ export class SupportHubPageComponent implements OnInit {
     this.openQuestion.set(null);
   }
 
-  protected selectTopic(topicId: string): void { this.selectedTopic.set(topicId); this.openQuestion.set(null); }
+  protected selectTopic(topicId: string): void {
+    this.selectedTopic.set(topicId);
+    const firstQuestion = this.questions.find(question => question.topicId === topicId);
+    this.openQuestion.set(firstQuestion?.id ?? null);
+    setTimeout(() => {
+      if (typeof document !== 'undefined') {
+        document.getElementById('questions-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
   protected clearTopic(): void { this.selectedTopic.set(null); this.openQuestion.set(null); }
   protected toggleQuestion(id: number): void { this.openQuestion.update(current => current === id ? null : id); }
   protected clearNotice(): void { this.notice.set(''); }
@@ -327,6 +371,7 @@ export class SupportHubPageComponent implements OnInit {
   }
 
   protected categoryPrompt(): string {
+    if (!this.draft.category) return 'Select a request type to see the details you should include.';
     const prompts: Record<SupportCategory, string> = {
       [SupportCategory.COMPUTE_AI]: 'Describe your workload, framework, CPU or GPU needs, storage and expected duration.',
       [SupportCategory.DATA_RESEARCH]: 'Describe the research question, data format and volume, and any privacy or consent needs.',
@@ -371,5 +416,17 @@ export class SupportHubPageComponent implements OnInit {
   private replaceRequest(updated: SupportRequest): void {
     this.requests.update(requests => requests.map(request => request.id === updated.id ? updated : request));
     this.activeRequest.set(updated);
+  }
+
+  protected refreshQueue(): void {
+    this.adminStatusFilter.set('');
+    this.adminCategoryFilter.set('');
+    this.loadRequests();
+  }
+
+  protected scrollToNewRequest(): void {
+    if (typeof document !== 'undefined') {
+      document.getElementById('new-request')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 }

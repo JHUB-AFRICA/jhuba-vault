@@ -7,7 +7,7 @@
           <h1>Support request queue</h1>
           <p>Review innovator requests, ask for details, and send a response or decision.</p>
         </div>
-        <button type="button" class="btn btn-secondary" (click)="loadRequests()"><i class="pi pi-refresh" aria-hidden="true"></i> Refresh queue</button>
+        <button type="button" class="btn btn-secondary" (click)="refreshQueue()"><i class="pi pi-refresh" aria-hidden="true"></i> Refresh queue</button>
       </header>
 
       <div class="admin-stats" aria-label="Support queue summary">
@@ -25,8 +25,8 @@
           <div class="queue-title"><div><h2 id="queue-heading">Requests</h2><span>{{ visibleRequests().length }} shown</span></div></div>
           <label class="queue-search"><i class="pi pi-search" aria-hidden="true"></i><span class="sr-only">Search requests</span><input type="search" [ngModel]="adminSearch()" (ngModelChange)="adminSearch.set($event)" name="admin-search" placeholder="Search name, ID or topic" /></label>
           <div class="queue-filters">
-            <label><span>Status</span><select [ngModel]="adminStatusFilter()" (ngModelChange)="adminStatusFilter.set($event)" name="admin-status-filter"><option value="">All statuses</option>@for (status of statusOptions; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }</select></label>
-            <label><span>Request type</span><select [ngModel]="adminCategoryFilter()" (ngModelChange)="adminCategoryFilter.set($event)" name="admin-category-filter"><option value="">All types</option>@for (topic of categoryOptions; track topic.id) { <option [value]="topic.category">{{ topic.title }}</option> }</select></label>
+            <label><span>Status</span><select [ngModel]="adminStatusFilter()" (ngModelChange)="adminStatusFilter.set($event)" name="admin-status-filter"><option value="">All status</option>@for (status of statusOptions; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }</select></label>
+            <label><span>Request type</span><select [ngModel]="adminCategoryFilter()" (ngModelChange)="adminCategoryFilter.set($event)" name="admin-category-filter"><option value="" disabled>Select request type</option><option value="">All types</option>@for (topic of categoryOptions; track topic.id) { <option [value]="topic.category">{{ topic.title }}</option> }</select></label>
           </div>
           <div class="queue-list">
             @if (loading()) {
@@ -111,7 +111,7 @@
             <p class="eyebrow"><i class="pi pi-sparkles" aria-hidden="true"></i> JHUB AFRICA INNOVATION SUPPORT</p>
             <h1>What can we help you move forward?</h1>
             <p class="hero-intro">Send a request to the JHUB team and follow the conversation from your Vault account. Your request stays connected to your account.</p>
-            <a class="btn btn-primary btn-lg" href="#new-request">Create a support request <i class="pi pi-arrow-down" aria-hidden="true"></i></a>
+            <button type="button" class="btn btn-primary btn-lg" (click)="scrollToNewRequest()">Create a support request <i class="pi pi-arrow-down" aria-hidden="true"></i></button>
           </div>
           <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-core"><i class="pi pi-lightbulb"></i></div><span class="art-node node-one"><i class="pi pi-bolt"></i></span><span class="art-node node-two"><i class="pi pi-code"></i></span><span class="art-node node-three"><i class="pi pi-users"></i></span></div>
         </div>
@@ -125,12 +125,12 @@
           <section id="new-request" class="new-request-card" aria-labelledby="new-request-heading">
             <div class="form-heading"><span class="form-heading-icon"><i class="pi pi-send" aria-hidden="true"></i></span><div><p class="section-kicker">Tell us what you need</p><h2 id="new-request-heading">New support request</h2></div></div>
             <form (submit)="submitRequest($event)">
-              <label class="field"><span>Request type</span><select [(ngModel)]="draft.category" name="category" required>@for (topic of categoryOptions; track topic.id) { <option [ngValue]="topic.category">{{ topic.title }}</option> }</select><small>{{ categoryPrompt() }}</small></label>
+              <label class="field"><span>Request type</span><select [(ngModel)]="draft.category" name="category" required><option [ngValue]="''" disabled>Select request type</option>@for (topic of categoryOptions; track topic.id) { <option [ngValue]="topic.category">{{ topic.title }}</option> }</select><small>{{ categoryPrompt() }}</small></label>
               <label class="field"><span>Request title</span><input [(ngModel)]="draft.title" name="title" required minlength="4" maxlength="160" placeholder="Briefly describe what you need help with" /></label>
               <div class="field project-field">
                 <div class="project-field-heading"><label for="support-project">Project or innovation</label><button type="button" class="project-toggle" (click)="toggleProjectForm()">{{ showProjectForm() ? 'Cancel' : '+ Add a project' }}</button></div>
                 <select id="support-project" [(ngModel)]="draft.projectId" name="projectId" required [disabled]="projectsLoading()">
-                  <option value="" disabled>Select an active project</option>
+                  <option value="" disabled>Select or add a project</option>
                   @for (project of projects(); track project.id) { <option [value]="project.id">{{ project.name }}</option> }
                 </select>
                 @if (projectsLoading()) { <small>Loading your active projects…</small> }

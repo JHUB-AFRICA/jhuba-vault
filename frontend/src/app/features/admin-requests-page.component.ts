@@ -212,7 +212,7 @@ const PREVIEW_DASHBOARD: AdminDashboard = {
                 <div class="filter-popover">
                   <label for="status-select">Request status</label>
                   <select id="status-select" [ngModel]="status()" (ngModelChange)="setStatus($event)">
-                    <option value="">All statuses</option>
+                    <option value="">All status</option>
                     @for (value of statuses; track value) { <option [value]="value">{{ statusLabel(value) }}</option> }
                   </select>
                   <button type="button" (click)="filterMenuOpen.set(false)">Done</button>

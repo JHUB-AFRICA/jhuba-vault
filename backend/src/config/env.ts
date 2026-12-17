@@ -3,7 +3,7 @@ import { z } from 'zod';
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
   DATABASE_CONNECT_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(5),
-  JWT_SECRET: z.string().min(16),
+  DATABASE_CONNECT_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(10), JWT_SECRET: z.string().min(16),
   JWT_EXPIRES_IN: z.string().default('1d'),
   CLIENT_URL: z.string().default('http://localhost:4200'),
   PORT: z.coerce.number().default(3000),

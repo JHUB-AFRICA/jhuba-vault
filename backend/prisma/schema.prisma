@@ -39,6 +39,10 @@ model User {
   supportAssignments SupportRequest[] @relation("SupportAssignee")
   supportUpdates    SupportUpdate[]  @relation("SupportUpdateAuthor")
  
+  supportProjects                SupportProject[]           @relation("SupportProjectInnovator")
+  supportRequests                SupportRequest[]           @relation("SupportRequester")
+  supportAssignments             SupportRequest[]           @relation("SupportAssignee")
+  supportUpdates                 SupportUpdate[]            @relation("SupportUpdateAuthor")
 }
 
 model Asset {
@@ -236,6 +240,8 @@ model InnovationSupportFeedback {
   author    User                     @relation(fields: [authorId], references: [id], onDelete: Restrict)
 }
 
+}
+
 model SupportRequest {
   id              String           @id @default(uuid())
   reference       String
@@ -261,7 +267,6 @@ model SupportRequest {
   requester       User             @relation("SupportRequester", fields: [requesterId], references: [id], onDelete: Restrict)
   assignedTo      User?            @relation("SupportAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
   updates         SupportUpdate[]
-  feedback        SupportFeedback[]
 }
 
 model SupportProject {
@@ -356,6 +361,7 @@ enum InnovationRequestStatus {
   CLOSED
   DEFERRED
   DECLINED
+}
 }
 
 enum SupportCategory {

@@ -46,7 +46,7 @@
       <article class="card">
         <div class="card-head">
           <div><h2 class="card-title">Requests over time</h2><p class="card-sub">Last six months</p></div>
-          <div class="legend" aria-label="Request statuses">
+          <div class="legend" aria-label="Request status">
             @for (status of requestStatuses; track status) { <span><i [style.background]="statusColor(status)" aria-hidden="true"></i>{{ statusLabel(status) }}</span> }
           </div>
         </div>

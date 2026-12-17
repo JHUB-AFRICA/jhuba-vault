@@ -13,6 +13,7 @@ import {
   Validators
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { ProfileStore } from '../data-access/profile.store';
 import { AuthStore } from '../../auth/data-access/auth.store';
@@ -260,6 +261,11 @@ import { MediaService, MediaUpload, UploadProgress } from '../../../core/media.s
       font-weight: 700;
       letter-spacing: 0.08em;
       margin: 0 0 var(--space-5);
+      color: var(--green-700);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0 0 18px;
     }
 
     .profile-heading h1 {
@@ -430,6 +436,9 @@ import { MediaService, MediaUpload, UploadProgress } from '../../../core/media.s
     .profile-form textarea:focus {
       border-color: var(--focus);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 16%, transparent);
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgb(42 70 149 / 0.16);
       outline: none;
     }
 

@@ -2,8 +2,8 @@ import { Router, Request, Response, NextFunction, RequestHandler } from 'express
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import multer from 'multer';
-import { CommentVisibility, InnovationRequestCategory, InnovationRequestPriority, InnovationRequestStatus, Prisma, RequestStatus, Role, SupportProjectStatus, SupportStatus, SupportUpdateKind, SupportUpdateVisibility } from '@prisma/client';
-import { prisma, withDatabaseTimeout } from '../config/prisma';
+import { CommentVisibility, InnovationRequestCategory, InnovationRequestPriority, InnovationRequestStatus, Prisma, RequestStatus, Role, SupportProjectStatus, SupportStatus, SupportUpdateKind, SupportUpdateVisibility, SupportCategory, SupportPriority, SupportProjectStatus, SupportStatus, SupportUpdateKind, SupportUpdateVisibility } from '@prisma/client';
+import { prisma, withDatabaseTimeout, withDatabaseTimeout } from '../config/prisma';
 import { HttpError } from '../middleware/errors';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { adminRequestQuery, adminRequestSchema, adminSearchQuery, assetAvailabilitySchema, assetImportConfirmationSchema, assetSchema, innovationSupportQuery, kenyanPhoneNumberSchema, loginSchema, registerSchema, rejectSchema, requestSchema, statusQuery, supportAdminQuery, supportProjectSchema, supportReplySchema, supportRequestSchema, supportStatusSchema } from '../validators/schemas';
@@ -54,8 +54,7 @@ const includeSupportRequest = {
   project: { select: { id: true, name: true } },
   requester: { select: { id: true, fullName: true, email: true, role: true } },
   assignedTo: { select: { id: true, fullName: true, email: true } },
-  updates: { include: { author: { select: { id: true, fullName: true, role: true } } }, orderBy: { createdAt: 'asc' as const } },
-  feedback: true
+  updates: { include: { author: { select: { id: true, fullName: true, role: true } } }, orderBy: { createdAt: 'asc' as const } }
 } satisfies Prisma.SupportRequestInclude;
 
 const supportTransitions: Record<SupportStatus, SupportStatus[]> = {
